@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lahja · Family Clinic, Dubai</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=IBM+Plex+Sans+Devanagari:wght@400;500;600;700&family=Noto+Sans+Malayalam:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="bg-aura" aria-hidden="true"></div>
+
+    <header class="app-header glass">
+      <div class="brand">
+        <span class="brand-mark">Lahja</span>
+        <span class="brand-sub">· Family Clinic, Dubai</span>
+      </div>
+
+      <div class="header-right">
+        <div class="stats" id="stats">
+          <div class="stat"><b id="statBookings">0</b><span>bookings</span></div>
+          <div class="stat"><b id="statTurns">0</b><span>turns</span></div>
+          <div class="stat"><b id="statLatency">—</b><span>avg reply</span></div>
+        </div>
+        <div class="sentiment" id="sentiment" data-mood="calm" title="Caller mood">
+          <span class="sentiment-dot"></span>
+          <span class="sentiment-text" id="sentimentText">calm</span>
+        </div>
+        <div class="status" id="status">
+          <span class="status-dot" id="statusDot"></span>
+          <span class="status-text" id="statusText">idle</span>
+        </div>
+        <a class="dash-link" href="dashboard.html" title="Analytics dashboard">📊 Dashboard</a>
+      </div>
+    </header>
+
+    <!-- Human handoff / escalation banner -->
+    <div class="escalation" id="escalation" aria-hidden="true">
+      <span class="esc-dot"></span>
+      <span id="escalationText">Connecting the caller to a team member…</span>
+    </div>
+
+    <main class="layout">
+      <!-- Left: orb + captions + conversation + controls -->
+      <section class="pane pane-left glass">
+        <div class="orb-wrap">
+          <div class="orb" id="orb" data-state="idle">
+            <div class="orb-halo"></div>
+            <div class="orb-core"></div>
+            <div class="orb-sheen"></div>
+            <div class="orb-ring orb-ring-1"></div>
+            <div class="orb-ring orb-ring-2"></div>
+          </div>
+        </div>
+
+        <div class="caption" id="caption">Tap the mic, or type below, to talk to Lahja.</div>
+
+        <div class="conversation" id="conversation" aria-live="polite"></div>
+
+        <div class="controls">
+          <button class="mic-btn" id="micBtn" type="button">
+            <span class="mic-icon" aria-hidden="true">🎤</span>
+            <span class="mic-label" id="micLabel">Tap to talk</span>
+          </button>
+
+          <div
+            class="lang-toggle"
+            id="langToggle"
+            role="group"
+            aria-label="Language"
+          >
+            <button type="button" data-lang="en" class="active">EN</button>
+            <button type="button" data-lang="ar">عربي</button>
+            <button type="button" data-lang="hi">हिन्दी</button>
+            <button type="button" data-lang="ur">اردو</button>
+            <button type="button" data-lang="tl">Filipino</button>
+            <button type="button" data-lang="ml">മലയാളം</button>
+            <button type="button" data-lang="ru">Русский</button>
+            <button type="button" data-lang="fr">Français</button>
+          </div>
+
+          <div class="controls-row">
+            <form class="typed" id="typedForm">
+              <input
+                type="text"
+                id="typedInput"
+                placeholder="Type a message…"
+                autocomplete="off"
+              />
+              <button type="submit" aria-label="Send">Send</button>
+            </form>
+          </div>
+
+          <div class="controls-row secondary">
+            <button class="chip" id="autoBtn" type="button" aria-pressed="false">
+              <span class="chip-dot"></span> Hands-free
+            </button>
+            <button class="chip" id="demoBtn" type="button">▶ Play demo</button>
+            <button class="chip" id="endCallBtn" type="button">⏹ End call &amp; summary</button>
+            <button class="chip ghost" id="resetBtn" type="button">Reset</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: doctors + calendar -->
+      <section class="pane pane-right">
+        <div class="doctors-card glass">
+          <div class="card-head">
+            <span class="card-title">Today's doctors</span>
+          </div>
+          <ul class="doctors" id="doctors"></ul>
+        </div>
+
+        <div class="calendar-card glass">
+          <div class="card-head">
+            <span class="card-title">Today</span>
+            <span class="card-day" id="calendarDay">Tue</span>
+          </div>
+          <ul class="slots" id="slots"></ul>
+        </div>
+      </section>
+    </main>
+
+    <!-- Booking confirmation card -->
+    <div class="confirm-card" id="confirmCard" aria-hidden="true">
+      <div class="confirm-check">✓</div>
+      <div class="confirm-body">
+        <div class="confirm-title" id="confirmTitle">Appointment booked</div>
+        <div class="confirm-detail" id="confirmDetail"></div>
+      </div>
+    </div>
+
+    <!-- Post-call summary modal -->
+    <div class="summary-overlay" id="summaryOverlay" aria-hidden="true">
+      <div class="summary-modal">
+        <div class="summary-head">
+          <span class="summary-title">Call summary</span>
+          <button class="summary-close" id="summaryClose" aria-label="Close">✕</button>
+        </div>
+        <div class="summary-body" id="summaryBody"></div>
+        <div class="summary-actions">
+          <a class="chip" href="dashboard.html">Open dashboard →</a>
+          <button class="chip ghost" id="summaryDone" type="button">New call</button>
+        </div>
+      </div>
+    </div>
+
+    <script src="app.js"></script>
+  </body>
+</html>

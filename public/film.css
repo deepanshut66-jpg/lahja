@@ -1,0 +1,235 @@
+/* ============================================================
+   Lahja — launch film
+   ============================================================ */
+:root {
+  --violet: #7c5cff;
+  --violet-2: #a855f7;
+  --cyan: #34e3c8;
+  --ink: #050409;
+  --text: #f3f1fb;
+  --muted: #9a96bd;
+  --grad: linear-gradient(120deg, #7c5cff, #a855f7 55%, #34e3c8);
+  --font-display: "Space Grotesk", system-ui, sans-serif;
+  --font-body: "Inter", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; background: var(--ink); overflow: hidden; }
+body { font-family: var(--font-body); color: var(--text); }
+
+.stage {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  background: #000;
+  display: grid;
+  place-items: center;
+}
+/* The film renders inside a frame so we can letterbox to feed formats. */
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: radial-gradient(60% 60% at 50% 40%, #0d0a1c 0%, #050409 70%);
+}
+.stage[data-format="square"] .frame { width: min(100vw, 100vh); height: min(100vw, 100vh); }
+.stage[data-format="portrait"] .frame { height: 100vh; width: min(100vw, 80vh); } /* 4:5 */
+
+/* Format picker on the start screen */
+.format-pick {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-top: 20px; color: var(--muted); font-size: 13px;
+}
+.format-pick button {
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.14);
+  color: var(--muted); font-family: var(--font-body); font-size: 13px;
+  padding: 6px 12px; border-radius: 999px; cursor: pointer;
+}
+.format-pick button.active { background: var(--grad); color: #fff; border-color: transparent; }
+
+/* Ambient background */
+.starfield {
+  position: absolute; inset: 0;
+  background:
+    radial-gradient(1px 1px at 20% 30%, rgba(255,255,255,0.7), transparent),
+    radial-gradient(1px 1px at 70% 20%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1.5px 1.5px at 40% 70%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1px 1px at 85% 60%, rgba(255,255,255,0.4), transparent),
+    radial-gradient(1px 1px at 15% 80%, rgba(255,255,255,0.5), transparent),
+    radial-gradient(1.5px 1.5px at 60% 45%, rgba(255,255,255,0.35), transparent);
+  background-size: 720px 720px;
+  opacity: 0.5;
+  animation: stars 140s linear infinite;
+}
+@keyframes stars { to { background-position: 720px 720px; } }
+.aura { position: absolute; border-radius: 50%; filter: blur(110px); pointer-events: none; }
+.aura-1 { top: -160px; left: -120px; width: 620px; height: 620px; background: radial-gradient(circle, #7c5cff, transparent 70%); opacity: 0.45; animation: drift1 20s ease-in-out infinite alternate; }
+.aura-2 { bottom: -180px; right: -140px; width: 560px; height: 560px; background: radial-gradient(circle, #34e3c8, transparent 70%); opacity: 0.3; animation: drift2 24s ease-in-out infinite alternate; }
+@keyframes drift1 { to { transform: translate(70px, 60px); } }
+@keyframes drift2 { to { transform: translate(-60px, -50px); } }
+.grain {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---- Start screen --------------------------------------------------------- */
+.start-screen {
+  position: absolute; inset: 0; z-index: 20;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; text-align: center;
+  transition: opacity 0.8s ease, visibility 0.8s ease;
+}
+.start-screen.hide { opacity: 0; visibility: hidden; }
+.start-orb {
+  width: 90px; height: 90px; border-radius: 50%; margin-bottom: 18px;
+  background: radial-gradient(circle at 34% 28%, #fff, #b6f5ea 22%, var(--cyan) 50%, var(--violet) 100%);
+  box-shadow: 0 0 60px rgba(87,227,206,0.5);
+  animation: breathe 3.6s ease-in-out infinite;
+}
+.start-title { font-family: var(--font-display); font-size: 52px; font-weight: 700; letter-spacing: -0.02em; }
+.start-sub { color: var(--muted); letter-spacing: 0.3em; text-transform: uppercase; font-size: 13px; margin-bottom: 26px; }
+.play-btn {
+  font-family: var(--font-body); font-weight: 600; font-size: 17px; color: #fff;
+  background: var(--grad); border: none; border-radius: 999px; padding: 14px 32px; cursor: pointer;
+  box-shadow: 0 12px 40px rgba(124,92,255,0.5); transition: transform 0.15s ease;
+}
+.play-btn:hover { transform: translateY(-2px); }
+.start-hint { color: var(--muted); font-size: 13px; margin-top: 22px; }
+.start-hint b { color: var(--text); }
+
+/* ---- Scenes --------------------------------------------------------------- */
+.scenes { position: absolute; inset: 0; }
+.scene {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 26px; text-align: center; padding: 40px;
+  opacity: 0; visibility: hidden;
+  transition: opacity 0.9s ease, visibility 0.9s ease, transform 0.9s ease;
+  transform: scale(1.04);
+}
+.scene.is-active { opacity: 1; visibility: visible; transform: scale(1); }
+
+/* Typography */
+.line { opacity: 0; will-change: transform, opacity, filter; }
+.scene.is-active .line { animation: rise 1.1s cubic-bezier(.2,.7,.2,1) forwards; }
+.scene.is-active .line.delay-1 { animation-delay: 1.1s; }
+.scene.is-active .line.delay-2 { animation-delay: 2s; }
+@keyframes rise { from { opacity: 0; transform: translateY(26px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+.big { font-family: var(--font-display); font-weight: 600; font-size: clamp(34px, 6vw, 74px); line-height: 1.08; letter-spacing: -0.02em; }
+.med { font-family: var(--font-display); font-weight: 600; font-size: clamp(28px, 4.6vw, 56px); letter-spacing: -0.01em; }
+.sub { font-size: clamp(16px, 2.2vw, 24px); color: var(--muted); font-weight: 400; }
+.dim { color: var(--muted); }
+.grad { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.giant { font-family: var(--font-display); font-weight: 700; font-size: clamp(80px, 18vw, 220px); letter-spacing: -0.03em; opacity: 0; }
+.scene.is-active .giant { animation: zoomin 1.4s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes zoomin { from { opacity: 0; transform: scale(0.8); filter: blur(10px); } to { opacity: 1; transform: none; filter: blur(0); } }
+
+/* Wordmark */
+.wordmark {
+  font-family: var(--font-display); font-weight: 700; letter-spacing: -0.02em;
+  font-size: clamp(64px, 12vw, 150px);
+  opacity: 0;
+}
+.scene.is-active .wordmark { animation: markin 1.6s cubic-bezier(.2,.7,.2,1) forwards; }
+@keyframes markin { from { opacity: 0; transform: translateY(30px) scale(0.94); filter: blur(12px); letter-spacing: 0.1em; } to { opacity: 1; transform: none; filter: blur(0); letter-spacing: -0.02em; } }
+.big-mark { background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.url { color: var(--cyan); font-family: var(--font-display); letter-spacing: 0.16em; font-size: clamp(14px, 2vw, 20px); }
+
+/* ---- Hook scene ----------------------------------------------------------- */
+.missed {
+  display: inline-flex; align-items: center; gap: 9px;
+  font-family: var(--font-body); font-size: clamp(13px, 1.8vw, 16px); font-weight: 600;
+  color: #ff8a8a;
+  background: rgba(255, 90, 90, 0.1); border: 1px solid rgba(255, 90, 90, 0.35);
+  padding: 8px 16px; border-radius: 999px;
+  opacity: 0;
+}
+.scene.is-active .missed { animation: rise 0.7s ease forwards; }
+.missed-dot { width: 9px; height: 9px; border-radius: 50%; background: #ff5a5a; box-shadow: 0 0 10px #ff5a5a; animation: missedpulse 1s ease-in-out infinite; }
+@keyframes missedpulse { 0%,100%{opacity:1;} 50%{opacity:0.25;} }
+
+/* ---- Orb ------------------------------------------------------------------ */
+.film-orb { position: relative; width: 180px; height: 180px; display: grid; place-items: center; opacity: 0; }
+.scene.is-active .film-orb { animation: orbin 2s ease forwards; }
+@keyframes orbin { from { opacity: 0; transform: scale(0.2); } to { opacity: 1; transform: scale(1); } }
+.film-orb.small { width: 110px; height: 110px; }
+.film-orb .orb-halo { position: absolute; width: 100%; height: 100%; border-radius: 50%; background: radial-gradient(circle, rgba(87,227,206,0.4), transparent 62%); filter: blur(8px); }
+.film-orb .orb-core {
+  position: relative; width: 68%; height: 68%; border-radius: 50%;
+  background: radial-gradient(circle at 34% 28%, #fff 0%, #b6f5ea 22%, var(--cyan) 48%, #1c7c74 82%, var(--violet) 100%);
+  box-shadow: inset -8px -10px 24px rgba(11,44,42,0.35), inset 6px 8px 18px rgba(255,255,255,0.5), 0 0 60px rgba(87,227,206,0.5);
+  animation: breathe 3.6s ease-in-out infinite;
+}
+@keyframes breathe { 0%,100%{transform:scale(0.96);} 50%{transform:scale(1.05);} }
+.film-orb .orb-ring { position: absolute; width: 100%; height: 100%; border-radius: 50%; border: 2px solid var(--cyan); opacity: 0; animation: emit 2.6s ease-out infinite; }
+@keyframes emit { 0%{transform:scale(0.7);opacity:0.6;} 100%{transform:scale(1.5);opacity:0;} }
+
+/* ---- Wave ----------------------------------------------------------------- */
+.film-wave { position: absolute; top: 26%; width: min(760px, 82%); opacity: 0; }
+.scene.is-active .film-wave { animation: rise 1.4s ease forwards; }
+.film-wave svg { width: 100%; height: 200px; filter: drop-shadow(0 0 26px rgba(124,92,255,0.55)); }
+.fwline { fill: none; stroke: url(#fwg); stroke-width: 3; stroke-linecap: round; }
+.f2 { opacity: 0.5; stroke-width: 2; } .f3 { opacity: 0.3; stroke-width: 2; }
+
+/* ---- Language cycle ------------------------------------------------------- */
+.lang-cycle {
+  font-family: var(--font-display); font-weight: 600; font-size: clamp(30px, 5vw, 60px);
+  background: var(--grad); -webkit-background-clip: text; background-clip: text; color: transparent;
+  min-height: 1.2em;
+}
+.lang-cycle.swap { animation: swap 0.4s ease; }
+@keyframes swap { 0%{opacity:0;transform:translateY(10px);} 100%{opacity:1;transform:none;} }
+
+/* ---- Mini calendar -------------------------------------------------------- */
+.mini-cal { display: grid; gap: 8px; width: min(360px, 80%); }
+.cal-row {
+  display: flex; align-items: center; gap: 12px;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.08);
+  border-radius: 12px; padding: 12px 16px; font-family: "Space Grotesk", sans-serif;
+}
+.cal-row span { color: var(--muted); font-size: 15px; min-width: 52px; }
+.cal-row i { color: var(--muted); font-style: normal; font-size: 15px; opacity: 0.5; }
+.cal-row i::before { content: "open"; }
+.cal-row.fill i::before { content: ""; }
+.cal-row.fill {
+  border-color: rgba(52,227,200,0.5);
+}
+.scene.is-active .cal-row.fill {
+  animation: calfill 0.8s ease 1.4s both;
+}
+@keyframes calfill {
+  0% { background: rgba(52,227,200,0.5); transform: scale(1.04); }
+  100% { background: rgba(52,227,200,0.1); transform: scale(1); }
+}
+.scene.is-active .cal-row.fill i { animation: fadein 0.5s ease 1.8s both; }
+@keyframes fadein { from { opacity: 0; } to { opacity: 1; } }
+
+/* ---- HUD + end bar -------------------------------------------------------- */
+.hud {
+  position: absolute; left: 0; right: 0; bottom: 0; z-index: 15;
+  display: flex; align-items: center; gap: 14px; padding: 18px 24px;
+}
+.hud-btn { background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.12); color: #fff; width: 38px; height: 38px; border-radius: 50%; cursor: pointer; font-size: 15px; }
+.hud-btn:hover { background: rgba(255,255,255,0.16); }
+.progress { flex: 1; height: 3px; background: rgba(255,255,255,0.1); border-radius: 999px; overflow: hidden; }
+.progress-fill { height: 100%; width: 0; background: var(--grad); transition: width 0.2s linear; }
+
+.end-bar {
+  position: absolute; left: 0; right: 0; bottom: 42px; z-index: 16;
+  display: flex; justify-content: center; gap: 12px;
+  opacity: 0; transition: opacity 0.6s ease;
+}
+.end-bar.show { opacity: 1; }
+.chip {
+  font-family: var(--font-body); font-weight: 600; font-size: 14px; color: var(--text);
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.12);
+  padding: 11px 20px; border-radius: 999px; cursor: pointer; text-decoration: none;
+}
+.chip:hover { background: rgba(255,255,255,0.12); }
+.chip.primary { background: var(--grad); border-color: transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  .starfield, .aura, .orb-core, .orb-ring, .film-orb, .start-orb { animation: none !important; }
+}

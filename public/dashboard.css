@@ -1,0 +1,76 @@
+/* ============================================================
+   Lahja — dashboard (reuses landing.css tokens)
+   ============================================================ */
+.nav-links .active-link { color: var(--cyan); }
+
+.dash { max-width: var(--maxw); margin: 0 auto; padding: 30px 24px 80px; }
+.dash-head { margin-bottom: 32px; }
+.dash-head h1 { font-size: 40px; letter-spacing: -0.02em; margin: 12px 0 10px; }
+.dash-head p { color: var(--muted); font-size: 17px; }
+.muted-note { color: var(--muted-2); font-size: 14px; }
+
+/* KPI cards */
+.kpis {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.kpi {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 22px;
+}
+.kpi .kpi-val {
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  background: var(--grad);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.kpi .kpi-label { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.kpi .kpi-sub { color: var(--muted-2); font-size: 12px; margin-top: 6px; }
+
+/* Panels */
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 24px;
+  margin-bottom: 24px;
+}
+.panel h3 { font-size: 18px; margin-bottom: 18px; }
+.breakdowns { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+
+/* Bars */
+.bars { display: grid; gap: 14px; }
+.bar-row { display: grid; grid-template-columns: 90px 1fr 44px; align-items: center; gap: 12px; }
+.bar-label { color: var(--muted); font-size: 14px; text-transform: capitalize; }
+.bar-track { height: 10px; background: rgba(255,255,255,0.06); border-radius: 999px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 999px; background: var(--grad-btn); transition: width 0.6s ease; }
+.bar-fill.cyan { background: linear-gradient(120deg, #34e3c8, #6ff0dc); }
+.bar-fill.sand { background: linear-gradient(120deg, #d8b46a, #c9a45c); }
+.bar-fill.warm { background: linear-gradient(120deg, #e08a4b, #d8564f); }
+.bar-val { color: var(--muted); font-size: 13px; font-family: var(--font-body); text-align: right; }
+
+/* Table */
+.table-wrap { overflow-x: auto; }
+.calls-table { width: 100%; border-collapse: collapse; }
+.calls-table th, .calls-table td { text-align: left; padding: 12px 10px; font-size: 14px; }
+.calls-table th { color: var(--muted-2); font-weight: 600; border-bottom: 1px solid var(--border); font-family: var(--font-display); }
+.calls-table td { color: var(--muted); border-bottom: 1px solid rgba(255,255,255,0.04); }
+.calls-table td b { color: var(--text); font-weight: 600; }
+.pill {
+  display: inline-block; padding: 3px 10px; border-radius: 999px; font-size: 12px;
+  border: 1px solid var(--border);
+}
+.pill.booked { color: #6ff0dc; border-color: rgba(52,227,200,0.4); background: rgba(52,227,200,0.08); }
+.pill.escalated { color: #f0a875; border-color: rgba(224,138,75,0.4); background: rgba(224,138,75,0.08); }
+.pill.none { color: var(--muted-2); }
+
+@media (max-width: 900px) {
+  .kpis { grid-template-columns: repeat(2, 1fr); }
+  .breakdowns { grid-template-columns: 1fr; }
+  .dash-head h1 { font-size: 30px; }
+}

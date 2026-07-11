@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lahja — Performance dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="landing.css" />
+    <link rel="stylesheet" href="dashboard.css" />
+  </head>
+  <body>
+    <div class="starfield" aria-hidden="true"></div>
+    <div class="aura aura-1" aria-hidden="true"></div>
+    <div class="aura aura-2" aria-hidden="true"></div>
+
+    <header class="nav" id="nav">
+      <a class="logo" href="index.html"><span class="logo-dot"></span> Lahja</a>
+      <nav class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="app.html">Live demo</a>
+        <a href="#" class="active-link">Dashboard</a>
+      </nav>
+      <div class="nav-cta">
+        <button class="btn btn-ghost" id="clearBtn" type="button">Clear data</button>
+        <a class="btn btn-primary" href="app.html">Launch demo</a>
+      </div>
+    </header>
+
+    <main class="dash">
+      <div class="dash-head">
+        <span class="eyebrow">Analytics</span>
+        <h1>Front-desk performance</h1>
+        <p>Every call Lahja handled — bookings captured, calls deflected, and revenue recovered. <span class="muted-note">Demo data shown until real calls come in.</span></p>
+      </div>
+
+      <!-- KPI cards -->
+      <section class="kpis" id="kpis"></section>
+
+      <!-- Breakdown row -->
+      <section class="breakdowns">
+        <div class="panel">
+          <h3>Calls by language</h3>
+          <div class="bars" id="langBars"></div>
+        </div>
+        <div class="panel">
+          <h3>Caller sentiment</h3>
+          <div class="bars" id="moodBars"></div>
+        </div>
+      </section>
+
+      <!-- Recent calls -->
+      <section class="panel">
+        <h3>Recent calls</h3>
+        <div class="table-wrap">
+          <table class="calls-table">
+            <thead>
+              <tr><th>Time</th><th>Language</th><th>Outcome</th><th>Doctor</th><th>Mood</th><th>Turns</th></tr>
+            </thead>
+            <tbody id="callsBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+
+    <script src="dashboard.js"></script>
+  </body>
+</html>

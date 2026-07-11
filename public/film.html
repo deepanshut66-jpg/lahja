@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Lahja — Launch Film</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500&family=IBM+Plex+Sans+Arabic:wght@600&family=IBM+Plex+Sans+Devanagari:wght@600&family=Noto+Sans+Malayalam:wght@600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="film.css" />
+  </head>
+  <body>
+    <div class="stage" id="stage" data-format="wide">
+      <div class="frame" id="frame">
+        <div class="starfield" aria-hidden="true"></div>
+        <div class="aura aura-1" aria-hidden="true"></div>
+        <div class="aura aura-2" aria-hidden="true"></div>
+        <div class="grain" aria-hidden="true"></div>
+
+        <!-- Scenes -->
+        <section class="scenes" id="scenes" hidden>
+          <!-- 0 — hook (grabs the muted autoplay in the first 2s) -->
+          <div class="scene s-hook" data-dur="2000">
+            <div class="missed"><span class="missed-dot"></span> Missed call · 6:42 PM</div>
+            <p class="line big">Another patient<br /><span class="dim">just hung up.</span></p>
+          </div>
+
+          <!-- 1 — cold open -->
+          <div class="scene s-open" data-dur="5200">
+            <div class="orb film-orb"><div class="orb-halo"></div><div class="orb-core"></div><div class="orb-ring"></div></div>
+            <p class="line sub delay-1">In a city that speaks a hundred languages…</p>
+          </div>
+
+          <!-- 2 — problem -->
+          <div class="scene s-problem" data-dur="4600">
+            <p class="line big">Every unanswered call<br /><span class="dim">is a patient turned away.</span></p>
+          </div>
+
+          <!-- 3 — brand reveal -->
+          <div class="scene s-reveal" data-dur="5600">
+            <div class="wave film-wave">
+              <svg viewBox="0 0 600 200" preserveAspectRatio="none">
+                <defs>
+                  <linearGradient id="fwg" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stop-color="#7c5cff" /><stop offset="55%" stop-color="#a855f7" /><stop offset="100%" stop-color="#34e3c8" />
+                  </linearGradient>
+                </defs>
+                <path class="fwline f1" d="" /><path class="fwline f2" d="" /><path class="fwline f3" d="" />
+              </svg>
+            </div>
+            <h2 class="wordmark">Lahja</h2>
+            <p class="line sub tagline">Give your clinic a voice.</p>
+          </div>
+
+          <!-- 4 — language -->
+          <div class="scene s-lang" data-dur="5200">
+            <p class="line med">It speaks <span class="grad">their</span> language.</p>
+            <div class="lang-cycle" id="langCycle">Hello</div>
+          </div>
+
+          <!-- 5 — understand -->
+          <div class="scene s-understand" data-dur="4000">
+            <p class="line big">It understands<br /><span class="grad">what they need.</span></p>
+          </div>
+
+          <!-- 6 — books live -->
+          <div class="scene s-book" data-dur="5200">
+            <p class="line med">And books — <span class="grad">in real time.</span></p>
+            <div class="mini-cal" id="miniCal">
+              <div class="cal-row"><span>09:00</span><i></i></div>
+              <div class="cal-row"><span>10:30</span><i></i></div>
+              <div class="cal-row fill"><span>11:00</span><i>Ahmed · Dr. Haddad</i></div>
+              <div class="cal-row"><span>13:30</span><i></i></div>
+            </div>
+          </div>
+
+          <!-- 7 — never sleeps -->
+          <div class="scene s-always" data-dur="4200">
+            <h2 class="giant grad">24 / 7</h2>
+            <p class="line sub">It never sleeps. It never puts anyone on hold.</p>
+          </div>
+
+          <!-- 8 — close -->
+          <div class="scene s-close" data-dur="6200">
+            <div class="orb film-orb small"><div class="orb-halo"></div><div class="orb-core"></div></div>
+            <h2 class="wordmark big-mark">Lahja</h2>
+            <p class="line sub">The AI voice receptionist for modern clinics.</p>
+            <p class="line url">See it live · lahja.ai</p>
+          </div>
+        </section>
+
+        <!-- End controls -->
+        <div class="end-bar" id="endBar" hidden>
+          <button class="chip" id="replayBtn">↺ Replay</button>
+          <a class="chip" href="index.html">Visit site</a>
+          <a class="chip primary" href="app.html">Launch demo</a>
+        </div>
+
+        <!-- HUD -->
+        <div class="hud" id="hud" hidden>
+          <button class="hud-btn" id="soundBtn" title="Toggle sound">🔊</button>
+          <button class="hud-btn" id="skipBtn" title="Skip">⏭</button>
+          <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+        </div>
+      </div>
+
+      <!-- Start screen -->
+      <div class="start-screen" id="startScreen">
+        <div class="start-orb"></div>
+        <h1 class="start-title">Lahja</h1>
+        <p class="start-sub">A launch film</p>
+        <button class="play-btn" id="playBtn">▶ Play film</button>
+        <div class="format-pick" id="formatPick" role="group" aria-label="Video format">
+          <span>Format:</span>
+          <button data-format="wide" class="active">16:9</button>
+          <button data-format="square">1:1</button>
+          <button data-format="portrait">4:5</button>
+        </div>
+        <div class="format-pick" id="lengthPick" role="group" aria-label="Length">
+          <span>Length:</span>
+          <button data-mode="full" class="active">Full film</button>
+          <button data-mode="short">27s cut</button>
+        </div>
+        <p class="start-hint">Turn sound on 🔊 · Press <b>F</b> for fullscreen · pick a feed format for LinkedIn.</p>
+      </div>
+    </div>
+
+    <script src="film.js"></script>
+  </body>
+</html>
