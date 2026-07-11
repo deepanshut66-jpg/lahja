@@ -6,3 +6,7 @@ node_modules/
 # Windows / local junk
 *.lnk
 .claude/
+
+# Internal planning docs (kept local, not published)
+lahja-voice-demo-brief.md
+lahja-design-direction.md
