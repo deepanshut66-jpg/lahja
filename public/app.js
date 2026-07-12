@@ -95,27 +95,41 @@
   // ---- Per-call tracking + call log (localStorage) --------------------------
   const CALLS_KEY = "lahja_calls";
   function newCall() {
-    return { startedAt: Date.now(), language: state.lang, turns: 0, sentiment: "calm", escalated: false, booking: null };
+    return { id: "c" + Date.now() + Math.random().toString(36).slice(2, 6), startedAt: Date.now(), language: state.lang, turns: 0, sentiment: "calm", escalated: false, booking: null };
   }
   function loadCalls() {
     try { return JSON.parse(localStorage.getItem(CALLS_KEY) || "[]"); } catch (_) { return []; }
   }
-  function saveCallRecord(rec) {
+  // Write/update the current call in the log so the dashboard reflects it live
+  // (as soon as a booking is confirmed), not only when the call is ended.
+  function persistCurrentCall() {
+    const c = state.currentCall;
+    if (!c) return null;
+    const rec = {
+      id: c.id, startedAt: c.startedAt,
+      durationSec: Math.max(1, Math.round((Date.now() - c.startedAt) / 1000)),
+      language: c.language, turns: c.turns, sentiment: c.sentiment, escalated: c.escalated, booking: c.booking,
+    };
     const all = loadCalls();
-    all.unshift(rec);
+    const i = all.findIndex((r) => r.id === c.id);
+    if (i >= 0) all[i] = rec; else all.unshift(rec);
     try { localStorage.setItem(CALLS_KEY, JSON.stringify(all.slice(0, 200))); } catch (_) {}
+    return rec;
   }
   function seedSampleCalls() {
     if (loadCalls().length) return;
     const now = Date.now();
     const mins = (m) => now - m * 60000;
     const samples = [
-      { startedAt: mins(22), language: "en", turns: 5, sentiment: "calm", escalated: false, booking: { name: "Ahmed Ali", time: "10:00", doctor: "Dr. Omar Haddad", reason: "toothache" } },
-      { startedAt: mins(48), language: "ar", turns: 4, sentiment: "concerned", escalated: false, booking: { name: "Fatima Noor", time: "13:00", doctor: "Dr. Layla Mansour", reason: "skin rash" } },
-      { startedAt: mins(75), language: "hi", turns: 6, sentiment: "calm", escalated: false, booking: { name: "Rahul Sharma", time: "15:30", doctor: "Dr. Priya Nair", reason: "child check-up" } },
-      { startedAt: mins(120), language: "en", turns: 3, sentiment: "frustrated", escalated: true, booking: null },
-      { startedAt: mins(160), language: "ar", turns: 4, sentiment: "calm", escalated: false, booking: { name: "Mariam K.", time: "09:00", doctor: "Dr. Sara Khan", reason: "consultation" } },
-      { startedAt: mins(210), language: "en", turns: 2, sentiment: "calm", escalated: false, booking: null },
+      { startedAt: mins(14), language: "en", turns: 5, sentiment: "calm", escalated: false, booking: { name: "Ahmed Ali", time: "10:00", doctor: "Dr. Omar Haddad", reason: "toothache" } },
+      { startedAt: mins(31), language: "ml", turns: 5, sentiment: "calm", escalated: false, booking: { name: "Rahul Nair", time: "11:30", doctor: "Dr. Priya Nair", reason: "child check-up" } },
+      { startedAt: mins(52), language: "ar", turns: 4, sentiment: "concerned", escalated: false, booking: { name: "Fatima Noor", time: "13:00", doctor: "Dr. Layla Mansour", reason: "skin rash" } },
+      { startedAt: mins(74), language: "ur", turns: 4, sentiment: "calm", escalated: false, booking: { name: "Bilal Ahmed", time: "15:30", doctor: "Dr. Omar Haddad", reason: "toothache" } },
+      { startedAt: mins(96), language: "tl", turns: 5, sentiment: "calm", escalated: false, booking: { name: "Maria Santos", time: "09:30", doctor: "Dr. Sara Khan", reason: "consultation" } },
+      { startedAt: mins(118), language: "hi", turns: 6, sentiment: "calm", escalated: false, booking: { name: "Anjali Sharma", time: "14:00", doctor: "Dr. Priya Nair", reason: "fever" } },
+      { startedAt: mins(140), language: "fr", turns: 3, sentiment: "frustrated", escalated: true, booking: null },
+      { startedAt: mins(165), language: "ru", turns: 4, sentiment: "calm", escalated: false, booking: { name: "Elena V.", time: "16:00", doctor: "Dr. Layla Mansour", reason: "dermatology" } },
+      { startedAt: mins(188), language: "en", turns: 2, sentiment: "calm", escalated: false, booking: null },
     ].map((r, i) => ({ id: "seed" + i, durationSec: r.turns * 22, ...r }));
     try { localStorage.setItem(CALLS_KEY, JSON.stringify(samples)); } catch (_) {}
   }
@@ -421,6 +435,7 @@
       if (state.currentCall) state.currentCall.turns++;
       state.latencies.push(performance.now() - t0);
       updateStats();
+      persistCurrentCall(); // keep the dashboard in sync as the call unfolds
 
       await speak(spoken);
     } catch (err) {
@@ -605,17 +620,7 @@
   function endCall() {
     const c = state.currentCall;
     if (!c || (!c.turns && !c.booking)) { startNewCall(); return; }
-    const rec = {
-      id: "c" + Date.now(),
-      startedAt: c.startedAt,
-      durationSec: Math.max(1, Math.round((Date.now() - c.startedAt) / 1000)),
-      language: c.language,
-      turns: c.turns,
-      sentiment: c.sentiment,
-      escalated: c.escalated,
-      booking: c.booking,
-    };
-    saveCallRecord(rec);
+    const rec = persistCurrentCall();
     showSummary(rec);
   }
 
@@ -723,6 +728,7 @@
         state.turns++;
         if (state.currentCall) state.currentCall.turns++;
         updateStats();
+        persistCurrentCall();
         if (state.demoRunning) await speak(step.text);
         await wait(500);
       }

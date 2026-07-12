@@ -16,12 +16,15 @@
     const now = Date.now();
     const mins = (m) => now - m * 60000;
     const samples = [
-      { startedAt: mins(22), language: "en", turns: 5, sentiment: "calm", escalated: false, booking: { name: "Ahmed Ali", time: "10:00", doctor: "Dr. Omar Haddad", reason: "toothache" } },
-      { startedAt: mins(48), language: "ar", turns: 4, sentiment: "concerned", escalated: false, booking: { name: "Fatima Noor", time: "13:00", doctor: "Dr. Layla Mansour", reason: "skin rash" } },
-      { startedAt: mins(75), language: "hi", turns: 6, sentiment: "calm", escalated: false, booking: { name: "Rahul Sharma", time: "15:30", doctor: "Dr. Priya Nair", reason: "child check-up" } },
-      { startedAt: mins(120), language: "en", turns: 3, sentiment: "frustrated", escalated: true, booking: null },
-      { startedAt: mins(160), language: "ar", turns: 4, sentiment: "calm", escalated: false, booking: { name: "Mariam K.", time: "09:00", doctor: "Dr. Sara Khan", reason: "consultation" } },
-      { startedAt: mins(210), language: "en", turns: 2, sentiment: "calm", escalated: false, booking: null },
+      { startedAt: mins(14), language: "en", turns: 5, sentiment: "calm", escalated: false, booking: { name: "Ahmed Ali", time: "10:00", doctor: "Dr. Omar Haddad", reason: "toothache" } },
+      { startedAt: mins(31), language: "ml", turns: 5, sentiment: "calm", escalated: false, booking: { name: "Rahul Nair", time: "11:30", doctor: "Dr. Priya Nair", reason: "child check-up" } },
+      { startedAt: mins(52), language: "ar", turns: 4, sentiment: "concerned", escalated: false, booking: { name: "Fatima Noor", time: "13:00", doctor: "Dr. Layla Mansour", reason: "skin rash" } },
+      { startedAt: mins(74), language: "ur", turns: 4, sentiment: "calm", escalated: false, booking: { name: "Bilal Ahmed", time: "15:30", doctor: "Dr. Omar Haddad", reason: "toothache" } },
+      { startedAt: mins(96), language: "tl", turns: 5, sentiment: "calm", escalated: false, booking: { name: "Maria Santos", time: "09:30", doctor: "Dr. Sara Khan", reason: "consultation" } },
+      { startedAt: mins(118), language: "hi", turns: 6, sentiment: "calm", escalated: false, booking: { name: "Anjali Sharma", time: "14:00", doctor: "Dr. Priya Nair", reason: "fever" } },
+      { startedAt: mins(140), language: "fr", turns: 3, sentiment: "frustrated", escalated: true, booking: null },
+      { startedAt: mins(165), language: "ru", turns: 4, sentiment: "calm", escalated: false, booking: { name: "Elena V.", time: "16:00", doctor: "Dr. Layla Mansour", reason: "dermatology" } },
+      { startedAt: mins(188), language: "en", turns: 2, sentiment: "calm", escalated: false, booking: null },
     ].map((r, i) => ({ id: "seed" + i, durationSec: r.turns * 22, ...r }));
     try { localStorage.setItem(CALLS_KEY, JSON.stringify(samples)); } catch (_) {}
   }
@@ -96,6 +99,12 @@
     seedIfEmpty();
     render();
   });
+
+  // Live refresh: re-render when the call log changes in another tab (a booking
+  // in the demo), and whenever the user returns to this tab.
+  window.addEventListener("storage", (e) => { if (!e.key || e.key === CALLS_KEY) render(); });
+  window.addEventListener("focus", render);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) render(); });
 
   seedIfEmpty();
   render();
